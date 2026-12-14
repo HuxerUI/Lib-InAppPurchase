@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lib-InAppPurchase Preview
+Exec=example_lib_in_app_purchase
+Icon=example_lib_in_app_purchase
+Categories=Utility;
+Terminal=false

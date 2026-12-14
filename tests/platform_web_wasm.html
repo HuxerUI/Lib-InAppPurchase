@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lib-InAppPurchase Web Tests</title>
+</head>
+<body>
+  <pre id="output">Running Web tests...</pre>
+  <script>
+    var Module = {
+      print: function (text) {
+        document.getElementById('output').textContent += '\n' + text;
+      },
+      printErr: function (text) {
+        document.getElementById('output').textContent += '\n[ERR] ' + text;
+      }
+    };
+  </script>
+  <script src="inapppurchase_web_tests.js"></script>
+</body>
+</html>
