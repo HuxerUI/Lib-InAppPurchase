@@ -156,4 +156,20 @@ public final class InAppPurchaseSpiTest {
         assertTrue(decoded.get("tags") instanceof List<?>);
         assertEquals(2, ((List<?>) decoded.get("tags")).size());
     }
+
+    @Test
+    public void activityProxyCompletesPendingCallbackExactlyOnce() {
+        final int[] count = {0};
+        final int[] capturedCode = {0};
+        int requestId = InAppPurchaseActivityProxy.registerPendingForTest(
+                new InAppPurchaseActivityProxy.PendingLaunch(null, null, (resultCode, data) -> {
+                    count[0]++;
+                    capturedCode[0] = resultCode;
+                }));
+        assertTrue(InAppPurchaseActivityProxy.completePending(requestId, Activity.RESULT_OK, null));
+        assertEquals(1, count[0]);
+        assertEquals(Activity.RESULT_OK, capturedCode[0]);
+        assertTrue(!InAppPurchaseActivityProxy.completePending(requestId, Activity.RESULT_CANCELED, null));
+        assertEquals(1, count[0]);
+    }
 }

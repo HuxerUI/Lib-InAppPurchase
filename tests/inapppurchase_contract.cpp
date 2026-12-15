@@ -168,6 +168,23 @@ void TestInstallValidationAndSelection() {
     Check(threw, "InstallWithOptions must reject empty provider_id.");
   }
 
+  {
+    bool threw = false;
+    try {
+      const Application app{
+          DummyApp,
+          {.application_hooks = {MakeInstallHook({
+               .enable_builtin_providers = false,
+               .provider_config = {{"", "value"}},
+           })}},
+      };
+      TestRuntime runtime(app);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    }
+    Check(threw, "InstallWithOptions must reject empty provider_config keys.");
+  }
+
   auto low = MakePopulatedMock("provider.low");
   auto high = MakePopulatedMock("provider.high");
   {

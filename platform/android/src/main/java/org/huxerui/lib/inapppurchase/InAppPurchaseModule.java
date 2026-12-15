@@ -2,12 +2,15 @@ package org.huxerui.lib.inapppurchase;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentSender;
 
 import org.huxerui.HuxerUIPlatformChannel;
 import org.huxerui.HuxerUIPlatformModule;
 import org.huxerui.PlatformPayload;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,18 +28,28 @@ public final class InAppPurchaseModule implements HuxerUIPlatformModule {
         public HuxerUIPlatformModule create(
                 Context context, PlatformPayload options, HuxerUIPlatformChannel.Events events) {
             String preferredId = null;
+            Map<String, String> config = new LinkedHashMap<>();
             if (options != null && options.kind() == PlatformPayload.Kind.OBJECT) {
                 PlatformPayload field = options.field("preferredProviderId");
                 if (field != null && field.kind() == PlatformPayload.Kind.STRING) {
                     preferredId = field.requireString();
                 }
+                PlatformPayload cfgField = options.field("providerConfig");
+                if (cfgField != null && cfgField.kind() == PlatformPayload.Kind.OBJECT) {
+                    for (Map.Entry<String, PlatformPayload> entry : cfgField.fields().entrySet()) {
+                        if (entry.getValue() != null && entry.getValue().kind() == PlatformPayload.Kind.STRING) {
+                            config.put(entry.getKey(), entry.getValue().requireString());
+                        }
+                    }
+                }
             }
-            return new InAppPurchaseModule(context, preferredId, events);
+            return new InAppPurchaseModule(context, preferredId, config, events);
         }
     }
 
     private final Context appContext;
     private final String preferredProviderId;
+    private final Map<String, String> providerConfig;
     private final HuxerUIPlatformChannel.Events events;
     private final ActivityTracker activityTracker;
     private InAppPurchaseProvider activeProvider;
@@ -47,6 +60,23 @@ public final class InAppPurchaseModule implements HuxerUIPlatformModule {
         @Override
         public Activity getCurrentActivity() {
             return activityTracker.getCurrentActivity();
+        }
+
+        @Override
+        public Map<String, String> getProviderConfig() {
+            return providerConfig;
+        }
+
+        @Override
+        public void launchIntentSenderForResult(IntentSender intentSender, ActivityResultCallback callback) {
+            InAppPurchaseActivityProxy.launchIntentSender(
+                    appContext, activityTracker.getCurrentActivity(), intentSender, callback);
+        }
+
+        @Override
+        public void launchActivityForResult(Intent intent, ActivityResultCallback callback) {
+            InAppPurchaseActivityProxy.launchIntent(
+                    appContext, activityTracker.getCurrentActivity(), intent, callback);
         }
 
         @Override
@@ -78,9 +108,14 @@ public final class InAppPurchaseModule implements HuxerUIPlatformModule {
         }
     };
 
-    private InAppPurchaseModule(Context context, String preferredProviderId, HuxerUIPlatformChannel.Events events) {
+    private InAppPurchaseModule(
+            Context context,
+            String preferredProviderId,
+            Map<String, String> providerConfig,
+            HuxerUIPlatformChannel.Events events) {
         this.appContext = context.getApplicationContext();
         this.preferredProviderId = preferredProviderId;
+        this.providerConfig = Collections.unmodifiableMap(new LinkedHashMap<>(providerConfig));
         this.events = events;
         this.activityTracker = ActivityTracker.ensureRegistered(context);
     }

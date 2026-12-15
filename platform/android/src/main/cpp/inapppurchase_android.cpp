@@ -21,11 +21,19 @@ constexpr char kAndroidFactoryClass[] = "org.huxerui.lib.inapppurchase.InAppPurc
 
 struct AndroidModuleOptions {
   std::string preferred_provider_id;
+  std::map<std::string, std::string> provider_config;
 
   static PlatformPayload Encode(const AndroidModuleOptions& value) {
     PlatformPayload::Object obj;
     if (!value.preferred_provider_id.empty()) {
       obj.emplace("preferredProviderId", PlatformPayload(value.preferred_provider_id));
+    }
+    if (!value.provider_config.empty()) {
+      PlatformPayload::Object cfg;
+      for (const auto& [k, v] : value.provider_config) {
+        cfg.emplace(k, PlatformPayload(v));
+      }
+      obj.emplace("providerConfig", PlatformPayload(std::move(cfg)));
     }
     return PlatformPayload(std::move(obj));
   }
@@ -723,13 +731,15 @@ void RegisterPlatformHooks(ApplicationContext& context, const InstallOptions&) {
 std::vector<ProviderRegistration> BuiltinProviderRegistrations(const InstallOptions& options) {
   const std::string preferred = options.preferred_provider_id.value_or(std::string{});
   const std::string reg_id = preferred.empty() ? std::string(kProviderGooglePlay) : preferred;
+  const std::map<std::string, std::string> config = options.provider_config;
   return {
       ProviderRegistration{
           .provider_id = reg_id,
           .priority = 50,
-          .factory = [preferred, reg_id](Runtime&) -> std::shared_ptr<StoreProvider> {
+          .factory = [preferred, reg_id, config](Runtime&) -> std::shared_ptr<StoreProvider> {
             auto channel = OpenPlatformModule<PlatformChannel>(
-                kAndroidModuleName, AndroidModuleOptions{.preferred_provider_id = preferred});
+                kAndroidModuleName,
+                AndroidModuleOptions{.preferred_provider_id = preferred, .provider_config = config});
             return std::make_shared<AndroidStoreProvider>(std::move(channel), reg_id);
           },
       },

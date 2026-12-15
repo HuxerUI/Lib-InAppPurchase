@@ -670,6 +670,11 @@ void InstallWithOptions(ApplicationContext& context, InstallOptions options) {
   if (options.preferred_provider_id.has_value() && detail::ContainsNullByte(*options.preferred_provider_id)) {
     throw std::invalid_argument("HuxerUI InAppPurchase preferred_provider_id must not contain null bytes");
   }
+  for (const auto& [key, value] : options.provider_config) {
+    if (key.empty() || detail::ContainsNullByte(key) || detail::ContainsNullByte(value)) {
+      throw std::invalid_argument("HuxerUI InAppPurchase provider_config entry is invalid");
+    }
+  }
   std::set<std::string> seen_ids;
   for (const auto& reg : options.custom_providers) {
     if (reg.provider_id.empty() || detail::ContainsNullByte(reg.provider_id)) {

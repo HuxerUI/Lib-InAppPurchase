@@ -642,6 +642,9 @@ struct InstallOptions {
   /// Whether to include the platform's built-in provider (Apple StoreKit 2 or Android SPI bridge). Set to false in
   /// isolated tests using only custom_providers.
   bool enable_builtin_providers = true;
+  /// Optional key-value initialization parameters forwarded to the active provider (for example, channel `appId`,
+  /// `cpId`, or sandbox mode settings required by Android store adapters). Keys must be non-empty valid UTF-8.
+  std::map<std::string, std::string> provider_config;
   /// Custom C++ StoreProvider registrations injected at application installation time.
   std::vector<ProviderRegistration> custom_providers;
 };
