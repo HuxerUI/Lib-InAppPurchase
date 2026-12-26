@@ -4,7 +4,7 @@ module;
 #include <huxerui/inapppurchase.h>
 #include <huxerui/inapppurchase_provider.h>
 
-export module InAppPurchase;
+export module huxerui.inapppurchase;
 
 export import huxerui;
 
